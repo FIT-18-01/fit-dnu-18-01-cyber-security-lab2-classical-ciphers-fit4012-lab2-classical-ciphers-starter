@@ -23,7 +23,6 @@ string rail_fence_encrypt(const string &plaintext, int rails) {
     int direction = 1;
 
     for (char c : plaintext) {
-        // TODO(student): Q6 can keep spaces as normal characters.
         fence[rail] += c;
         rail += direction;
         if (rail == rails - 1 || rail == 0) direction = -direction;
@@ -35,14 +34,51 @@ string rail_fence_encrypt(const string &plaintext, int rails) {
 }
 
 string rail_fence_decrypt(const string &ciphertext, int rails) {
-    // TODO(student): Q5
-    return ciphertext;
+    if (rails <= 1 || ciphertext.empty()) return ciphertext;
+
+    int len = ciphertext.length();
+    vector<vector<char>> fence(rails, vector<char>(len, '\n'));
+
+    int rail = 0;
+    int direction = 1;
+    
+    // Đánh dấu vị trí đường zigzag bằng dấu '*'
+    for (int i = 0; i < len; i++) {
+        fence[rail][i] = '*';
+        rail += direction;
+        if (rail == rails - 1 || rail == 0) direction = -direction;
+    }
+
+    // Điền text vào các vị trí đã đánh dấu
+    int index = 0;
+    for (int r = 0; r < rails; r++) {
+        for (int i = 0; i < len; i++) {
+            if (fence[r][i] == '*' && index < len) {
+                fence[r][i] = ciphertext[index++];
+            }
+        }
+    }
+
+    // Đọc lại ma trận theo đường zigzag
+    string plaintext = "";
+    rail = 0;
+    direction = 1;
+    for (int i = 0; i < len; i++) {
+        plaintext += fence[rail][i];
+        rail += direction;
+        if (rail == rails - 1 || rail == 0) direction = -direction;
+    }
+
+    return plaintext;
 }
 
 string read_message_from_file(const string &path) {
     ifstream fin(path);
     string line;
-    getline(fin, line);
+    if (fin.is_open()) {
+        getline(fin, line);
+        fin.close();
+    }
     return line;
 }
 
